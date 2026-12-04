@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { ArrowRight, CalendarDays, MapPin, Navigation, PlayCircle } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clapperboard, MapPin, Navigation, PlayCircle } from 'lucide-react';
 import type { ScheduleSlot } from '@/lib/schedule-today';
 import type { PractitionerListItem } from '@/lib/types';
+import { demoDoctor, demoDoctorHasReels } from '@/lib/demo-doctors';
 import { formatDate } from '@/lib/format';
 import { t } from '@/messages/id';
 import { EstimateBadge } from '../estimate-badge';
@@ -16,17 +17,24 @@ import { TodaySchedule } from './today-schedule';
  */
 export function DoctorCard({ doctor, slots }: { doctor: PractitionerListItem; slots?: readonly ScheduleSlot[] }) {
   const more = doctor.practiceCount - doctor.practices.length;
+  // Overlay demo: nama & foto contoh hanya mengisi saat API belum menyediakan, plus penanda reels.
+  const demo = demoDoctor(doctor.slug);
+  const name = doctor.photoUrl ? doctor.name : (demo?.name ?? doctor.name);
+  const photoUrl = doctor.photoUrl ?? demo?.photo.square ?? null;
+  const hasReels = demoDoctorHasReels(doctor.slug);
+  // Biaya konsultasi peraga (rentang) hanya mengisi saat API belum punya tarif.
+  const consultation = doctor.consultation ?? demo?.consultation ?? null;
   return (
     <article className="group relative flex h-full flex-col gap-4 rounded-card border border-line/80 bg-white p-5 shadow-soft transition-[border-color,box-shadow,transform] duration-300 ease-soft focus-within:border-primary-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lift sm:p-6">
       <div className="flex min-w-0 items-start gap-4">
-        <DoctorAvatar name={doctor.name} photoUrl={doctor.photoUrl} />
+        <DoctorAvatar name={name} photoUrl={photoUrl} />
         <div className="min-w-0">
           <h3 className="mb-1 text-lg leading-snug">
             <Link
               href={`/dokter/${doctor.slug}`}
               className="text-ink no-underline after:absolute after:inset-0 after:rounded-card after:content-[''] hover:text-primary-800 hover:no-underline"
             >
-              {doctor.name}
+              {name}
             </Link>
           </h3>
           {doctor.specialty && <p className="m-0 font-medium text-ink-soft">{doctor.specialty}</p>}
@@ -65,17 +73,23 @@ export function DoctorCard({ doctor, slots }: { doctor: PractitionerListItem; sl
               {t.doctors.hasVideo}
             </span>
           )}
+          {hasReels && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-0.5 font-medium text-ink-soft">
+              <Clapperboard className="size-3" aria-hidden="true" />
+              {t.doctors.hasReels}
+            </span>
+          )}
         </p>
       </div>
       {/* Evaluasi USP R3: biaya konsultasi di kartu, dengan label perkiraan dan tanggal berlaku. */}
-      {doctor.consultation ? (
+      {consultation ? (
         <div className="grid gap-1 rounded-2xl bg-surface/80 px-4 py-3" data-consultation>
-          <span className="text-[0.8rem] font-semibold text-muted">{doctor.consultation.serviceName}</span>
+          <span className="text-[0.8rem] font-semibold text-muted">{consultation.serviceName}</span>
           <span className="flex flex-wrap items-center gap-2">
-            <PriceDisplay price={doctor.consultation.price} />
-            <EstimateBadge price={doctor.consultation.price} />
+            <PriceDisplay price={consultation.price} />
+            <EstimateBadge price={consultation.price} />
           </span>
-          <span className="text-[0.8rem] text-muted">{`${t.trust.effectiveFrom} ${formatDate(doctor.consultation.trust.effectiveFrom)}`}</span>
+          <span className="text-[0.8rem] text-muted">{`${t.trust.effectiveFrom} ${formatDate(consultation.trust.effectiveFrom)}`}</span>
         </div>
       ) : (
         // Evaluasi UI/UX A4: tanpa biaya, kartu tetap punya bagian biaya agar tinggi kartu seimbang dan
@@ -94,15 +108,18 @@ export function DoctorCard({ doctor, slots }: { doctor: PractitionerListItem; sl
 
 /** Kartu ringkas dokter di halaman faskes. */
 export function DoctorChip({ doctor }: { doctor: { slug: string; name: string; specialty: string | null; photoUrl: string | null } }) {
+  const demo = demoDoctor(doctor.slug);
+  const name = doctor.photoUrl ? doctor.name : (demo?.name ?? doctor.name);
+  const photoUrl = doctor.photoUrl ?? demo?.photo.square ?? null;
   return (
     <div className="group relative flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-soft transition-colors hover:border-primary-200">
-      <DoctorAvatar name={doctor.name} photoUrl={doctor.photoUrl} size="sm" />
+      <DoctorAvatar name={name} photoUrl={photoUrl} size="sm" />
       <div className="min-w-0">
         <Link
           href={`/dokter/${doctor.slug}`}
           className="font-semibold text-ink no-underline after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:text-primary-800 hover:no-underline"
         >
-          {doctor.name}
+          {name}
         </Link>
         {doctor.specialty && <span className="block text-sm text-muted">{doctor.specialty}</span>}
       </div>

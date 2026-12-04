@@ -1,6 +1,6 @@
-import { BadgeCheck, PlayCircle } from 'lucide-react';
+import { BadgeCheck, Clapperboard, PlayCircle } from 'lucide-react';
 import type { PractitionerListItem } from '@silk/shared';
-import { doctorPhoto } from '@/lib/photos';
+import { doctorPhoto, doctorReels } from '@/lib/photos';
 import { t } from '@/messages/id';
 import { Avatar } from './avatar';
 import { ListRow } from './list';
@@ -13,6 +13,7 @@ import { PriceValue } from './price';
 export function DoctorRow({ doctor: d }: { doctor: PractitionerListItem }) {
   const more = d.practiceCount - d.practices.length;
   const place = d.practices.map((p) => p.name).join(' · ');
+  const hasReels = doctorReels(d.slug).length > 0;
   return (
     <ListRow
       marker="doctor-card"
@@ -30,7 +31,7 @@ export function DoctorRow({ doctor: d }: { doctor: PractitionerListItem }) {
               {more > 0 && ` ${t.doctors.morePractices(more)}`}
             </span>
           )}
-          {(d.verification.str || d.hasVideo) && (
+          {(d.verification.str || d.hasVideo || hasReels) && (
             <span className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 font-medium">
               {d.verification.str && (
                 <span className="inline-flex items-center gap-1 text-ok">
@@ -42,6 +43,12 @@ export function DoctorRow({ doctor: d }: { doctor: PractitionerListItem }) {
                 <span className="inline-flex items-center gap-1 text-lilac-ink">
                   <PlayCircle className="size-3.5" aria-hidden="true" />
                   {t.doctors.hasVideo}
+                </span>
+              )}
+              {hasReels && (
+                <span className="inline-flex items-center gap-1 text-lilac-ink">
+                  <Clapperboard className="size-3.5" aria-hidden="true" />
+                  {t.doctors.hasReels}
                 </span>
               )}
             </span>

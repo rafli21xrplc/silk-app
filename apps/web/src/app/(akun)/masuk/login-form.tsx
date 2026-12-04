@@ -94,6 +94,8 @@ export function LoginForm() {
             pattern="[0-9 ]{6,7}"
             maxLength={7}
             placeholder="000000"
+            // Isian bawaan untuk pengujian; harus sama dengan AUTH_TEST_TOTP_CODE di API.
+            defaultValue={process.env.NEXT_PUBLIC_AUTH_TEST_TOTP_CODE}
             required
             autoFocus
             inputClassName="font-mono text-xl tracking-[0.4em] placeholder:tracking-[0.4em]"

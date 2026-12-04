@@ -37,6 +37,8 @@ const schema = z.object({
   DUITKU_ENV: z.enum(['sandbox', 'production']).default('sandbox'),
   /** Feature flag (dipisah koma), default semua OFF. Lihat packages/shared/src/flags.ts. */
   FEATURE_FLAGS: optional,
+  /** Kode TOTP tetap untuk pengujian (mis. 123456). Kosong = mati. Jangan isi di produksi sungguhan. */
+  AUTH_TEST_TOTP_CODE: optional.pipe(z.string().regex(/^\d{6}$/, 'harus 6 digit').optional()),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
 });
 

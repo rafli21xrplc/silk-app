@@ -4,6 +4,7 @@ import { BadgeCheck } from 'lucide-react';
 import { Avatar } from '@/components/avatar';
 import { ContactActions } from '@/components/contact-actions';
 import { DemoNotice } from '@/components/demo-notice';
+import { DoctorReels } from '@/components/doctor-reels';
 import { DoctorVideo } from '@/components/doctor-video';
 import { ListGroup, ListRow } from '@/components/list';
 import { HeroPhoto } from '@/components/photo';
@@ -14,7 +15,7 @@ import { TariffBrowser } from '@/components/tariff-browser';
 import { TopBar } from '@/components/top-bar';
 import { TrustNote } from '@/components/trust';
 import { formatDate, formatShortDate } from '@/lib/format';
-import { doctorPhoto } from '@/lib/photos';
+import { doctorPhoto, doctorReels } from '@/lib/photos';
 import { getPractitioner, snapshotDate } from '@/lib/silk/api';
 import { t } from '@/messages/id';
 
@@ -52,6 +53,7 @@ export default async function DoctorPage({ params }: { params: Params }) {
   const allSlots = p.practices.flatMap((x) => x.schedules);
   const fee = p.consultation;
   const photo = doctorPhoto(p.slug, p.photo?.url, p.name);
+  const reels = doctorReels(p.slug);
   // Biaya konsultasi tampil di atas; daftar di bawah memuat layanan lain.
   const otherTariffs = p.tariffs.filter((x) => x.id !== fee?.id);
 
@@ -121,6 +123,16 @@ export default async function DoctorPage({ params }: { params: Params }) {
         <div className="mt-6 px-4">
           <DoctorVideo video={p.video} name={p.name} posterUrl={p.photo?.url ?? null} />
         </div>
+      )}
+
+      {reels.length > 0 && (
+        <section aria-labelledby="reels" className="mt-6">
+          <h2 id="reels" className="mb-0.5 px-5 text-base font-semibold">
+            {t.doctors.reels}
+          </h2>
+          <p className="mt-0 mb-2.5 px-5 text-sm text-muted">{t.doctors.reelsNote}</p>
+          <DoctorReels reels={reels} name={p.name} />
+        </section>
       )}
 
       <ListGroup

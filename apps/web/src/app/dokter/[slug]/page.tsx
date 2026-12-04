@@ -12,6 +12,7 @@ import { DoctorConsultation } from '@/components/doctor/doctor-consultation';
 import { ReviewHeadline } from '@/components/reviews/review-parts';
 import { ReviewsSection } from '@/components/reviews/reviews-section';
 import { DoctorContact } from '@/components/doctor/doctor-contact';
+import { DoctorReels } from '@/components/doctor/doctor-reels';
 import { DoctorVideo } from '@/components/doctor/doctor-video';
 import { JsonLd } from '@/components/json-ld';
 import { Reveal } from '@/components/motion/reveal';
@@ -24,6 +25,7 @@ import { loadFacilityReviews } from '@/lib/reviews-server';
 import { fromPartnerSummary } from '@/lib/article-merge';
 import { MAP_STYLE_URL } from '@/lib/config';
 import { withDoctorDefaults } from '@/lib/doctor';
+import { applyDemoDoctorDetail, type DoctorDetailView } from '@/lib/demo-doctors';
 import { formatDate } from '@/lib/format';
 import { physicianLd } from '@/lib/seo';
 import type { PractitionerDetail } from '@/lib/types';
@@ -39,9 +41,9 @@ export function generateStaticParams() {
   return [];
 }
 
-async function load(slug: string): Promise<PractitionerDetail | null> {
+async function load(slug: string): Promise<DoctorDetailView | null> {
   const p = await apiGetOrNull<PractitionerDetail>(`/practitioners/${encodeURIComponent(slug)}`, { tags: [`practitioner:${slug}`, 'practitioners'] });
-  return p ? withDoctorDefaults(p) : null;
+  return p ? applyDemoDoctorDetail(withDoctorDefaults(p)) : null;
 }
 
 const uniq = (xs: string[]) => [...new Set(xs)];
@@ -140,6 +142,16 @@ export default async function PractitionerPage({ params }: { params: Params }) {
           <ShareLinkButton label={t.doctors.share} copiedLabel={t.doctors.copied} className="m-0" />
         </div>
       </header>
+
+      {p.reels.length > 0 && (
+        <section aria-labelledby="reels">
+          <h2 id="reels" className="mt-12 mb-1">
+            {t.doctors.reels}
+          </h2>
+          <p className="mb-4 text-muted">{t.doctors.reelsNote}</p>
+          <DoctorReels reels={p.reels} name={p.name} />
+        </section>
+      )}
 
       <section aria-labelledby="jadwal">
         <h2 id="jadwal" className="mt-12">

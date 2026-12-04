@@ -10,6 +10,7 @@ import { db } from '../lib/db';
 import { sendEmail } from '../lib/email';
 import { env, isTest } from '../lib/env';
 import { recordAudit } from '../modules/m15-admin/audit.repo';
+import { substituteTestTotpCode } from './test-totp';
 
 const DAY = 60 * 60 * 24;
 
@@ -212,6 +213,8 @@ function buildOptions(): BetterAuthOptions {
       },
     },
     hooks: {
+      // Kode TOTP uji (AUTH_TEST_TOTP_CODE); tanpa efek bila variabel kosong.
+      before: createAuthMiddleware(async (ctx) => substituteTestTotpCode(ctx, env().AUTH_TEST_TOTP_CODE)),
       after: createAuthMiddleware(async (ctx) => {
         const failed = isAPIError(ctx.context.returned);
         const ip = clientIp(ctx.request?.headers);

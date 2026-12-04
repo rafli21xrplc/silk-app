@@ -1,4 +1,4 @@
-import { demoDoctorPhoto, demoFacilityPhoto } from '@/demo/photos';
+import { demoDoctorPhoto, demoDoctorReels, demoFacilityPhoto, type DemoReel } from '@/demo/photos';
 
 export interface Photo {
   /** Persegi kecil: avatar dan gambar mini di daftar. */
@@ -23,10 +23,16 @@ export function doctorPhoto(slug: string, apiUrl: string | null | undefined, nam
         square: demo.square,
         wide: demo.wide,
         alt: demo.alt,
-        illustrative: true,
+        illustrative: demo.illustrative,
         credit: demo.credit,
       }
     : null;
+}
+
+/** Reels profil dokter demo. Foto/reel ilustrasi hanya untuk slug data demo. */
+export type Reel = DemoReel;
+export function doctorReels(slug: string): Reel[] {
+  return demoDoctorReels(slug);
 }
 
 type Media = { kind: string; url: string; mime: string; caption: string | null };

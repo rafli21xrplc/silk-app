@@ -1,8 +1,9 @@
 import Link from 'next/link';
+import { Clapperboard } from 'lucide-react';
 import type { PractitionerListItem } from '@silk/shared';
 import { cn } from '@/lib/cn';
 import { avatarTone, doctorInitials } from '@/lib/doctor';
-import { doctorPhoto } from '@/lib/photos';
+import { doctorPhoto, doctorReels } from '@/lib/photos';
 import { t } from '@/messages/id';
 import { PriceValue } from './price';
 import { NextSession } from './schedule';
@@ -15,6 +16,7 @@ type Slot = { weekday: number; start: string; end: string };
  */
 export function DoctorTile({ doctor: d, slots }: { doctor: PractitionerListItem; slots: readonly Slot[] }) {
   const photo = doctorPhoto(d.slug, d.photoUrl, d.name);
+  const hasReels = doctorReels(d.slug).length > 0;
   return (
     <Link href={`/dokter/${d.slug}`} data-doctor-tile className="flex w-36 flex-col text-ink no-underline">
       <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-surface-2">
@@ -24,6 +26,12 @@ export function DoctorTile({ doctor: d, slots }: { doctor: PractitionerListItem;
             {photo.illustrative && (
               <span className="absolute right-1.5 bottom-1.5 rounded bg-black/55 px-1 py-px text-[11px] font-medium text-white">
                 {t.common.illustrativeShort}
+              </span>
+            )}
+            {hasReels && (
+              <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-1.5 py-px text-[11px] font-medium text-white">
+                <Clapperboard className="size-3" aria-hidden="true" />
+                {t.doctors.hasReels}
               </span>
             )}
           </>

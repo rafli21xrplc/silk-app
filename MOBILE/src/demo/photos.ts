@@ -300,7 +300,9 @@ export interface DemoPhoto {
   /** Gambar lebar (header profil). */
   wide: string;
   alt: string;
-  credit: string;
+  credit: string | null;
+  /** true = ilustrasi stok (wajib label "Foto ilustrasi"); false = foto asli yang disediakan. */
+  illustrative: boolean;
 }
 
 const toPhoto = (key: PhotoKey): DemoPhoto => ({
@@ -308,11 +310,55 @@ const toPhoto = (key: PhotoKey): DemoPhoto => ({
   wide: `/demo/photos/${key}-wide.jpg`,
   alt: PHOTOS[key].alt,
   credit: `${PHOTOS[key].photographer} / Unsplash`,
+  illustrative: true,
 });
 
+/**
+ * Foto asli dokter yang disediakan langsung (bukan ilustrasi Unsplash). Ditampilkan tanpa label
+ * ilustrasi. Berkas di public/demo/photos/<file>-sq.jpg dan -wide.jpg.
+ */
+const REAL_DOCTOR_PHOTOS: Record<string, { file: string; alt: string }> = {
+  'dr-contoh-arif-nugroho-sp-pd': { file: 'dr-haidar', alt: 'Foto dr. Haidar An Nuridy' },
+  'dr-contoh-bima-pratama': { file: 'dr-kevin', alt: 'Foto dr. Kevin Mak' },
+  'drg-contoh-dewi-lestari': { file: 'drg-gabriella', alt: 'Foto drg. Gabriella Wu' },
+};
+
 export function demoDoctorPhoto(slug: string): DemoPhoto | null {
+  const real = REAL_DOCTOR_PHOTOS[slug];
+  if (real) {
+    return { square: `/demo/photos/${real.file}-sq.jpg`, wide: `/demo/photos/${real.file}-wide.jpg`, alt: real.alt, credit: null, illustrative: false };
+  }
   const key = DOCTOR_PHOTOS[slug];
   return key ? toPhoto(key) : null;
+}
+
+/** Satu reel (video pendek konten edukasi) pada profil dokter demo. */
+export interface DemoReel {
+  url: string;
+  mime: string;
+  caption: string;
+  durationSec: number | null;
+}
+
+/**
+ * Tiga prototipe reels edukasi, satu per jenis dokter: gigi (dokter gigi), jantung (penyakit dalam),
+ * cuaca (dokter umum). Video dipakai ulang antar dokter demo sesuai spesialisasinya.
+ */
+const REELS = {
+  gigi: { url: '/demo/reels/reel-gigi.mp4', mime: 'video/mp4', caption: 'Sikat 2x sehari saja belum cukup—ini cara merawat gigi yang benar.', durationSec: null },
+  jantung: { url: '/demo/reels/reel-jantung.mp4', mime: 'video/mp4', caption: 'Kolesterol tinggi diam-diam membebani jantung—kenali gejalanya sejak dini.', durationSec: null },
+  cuaca: { url: '/demo/reels/reel-cuaca.mp4', mime: 'video/mp4', caption: 'Pancaroba bikin gampang drop? Jaga daya tahan tubuh saat cuaca berubah.', durationSec: null },
+} as const satisfies Record<string, DemoReel>;
+
+const DOCTOR_REELS: Record<string, (keyof typeof REELS)[]> = {
+  'dr-contoh-arif-nugroho-sp-pd': ['jantung', 'cuaca'],
+  'dr-contoh-bima-pratama': ['cuaca', 'jantung'],
+  'drg-contoh-dewi-lestari': ['gigi', 'cuaca'],
+};
+
+/** Reels profil dokter demo untuk sebuah slug (kosong bila bukan dokter demo bereels). */
+export function demoDoctorReels(slug: string): DemoReel[] {
+  return (DOCTOR_REELS[slug] ?? []).map((k) => REELS[k]);
 }
 
 export function demoFacilityPhoto(slug: string): DemoPhoto | null {
